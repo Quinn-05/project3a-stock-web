@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Stock Data Visualizer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            margin-bottom: 0.5rem;
+        }
+        form {
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        select, input[type="date"] {
+            width: 100%;
+            padding: 6px;
+            margin-top: 4px;
+        }
+        .error {
+            color: #b00020;
+            font-size: 0.9rem;
+        }
+        .chart-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+        button {
+            margin-top: 15px;
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Stock Data Visualizer</h1>
+    <p>Select a stock and options to generate a chart.</p>
+
+    <form method="post">
+        <!-- Stock Symbol -->
+        <label for="symbol">Stock Symbol (S&amp;P 500)</label>
+        <select name="symbol" id="symbol">
+            <option value="">-- Select a stock --</option>
+            {% for s in symbols %}
+                <option value="{{ s.symbol }}"
+                    {% if form_values.symbol == s.symbol %}selected{% endif %}>
+                    {{ s.symbol }} - {{ s.name }}
+                </option>
+            {% endfor %}
+        </select>
+        {% if errors.symbol %}
+            <div class="error">{{ errors.symbol }}</div>
+        {% endif %}
+
+        <!-- Chart Type -->
+        <label for="chart_type">Chart Type</label>
+        <select name="chart_type" id="chart_type">
+            <option value="">-- Select chart type --</option>
+            <option value="line" {% if form_values.chart_type == "line" %}selected{% endif %}>Line</option>
+            <option value="bar" {% if form_values.chart_type == "bar" %}selected{% endif %}>Bar</option>
+        </select>
+        {% if errors.chart_type %}
+            <div class="error">{{ errors.chart_type }}</div>
+        {% endif %}
+
+        <!-- Time Series -->
+        <label for="time_series">Time Series</label>
+        <select name="time_series" id="time_series">
+            <option value="TIME_SERIES_DAILY"
+                {% if form_values.time_series == "TIME_SERIES_DAILY" %}selected{% endif %}>
+                Daily
+            </option>
+            <option value="TIME_SERIES_WEEKLY"
+                {% if form_values.time_series == "TIME_SERIES_WEEKLY" %}selected{% endif %}>
+                Weekly
+            </option>
+            <option value="TIME_SERIES_MONTHLY"
+                {% if form_values.time_series == "TIME_SERIES_MONTHLY" %}selected{% endif %}>
+                Monthly
+            </option>
+        </select>
+        {% if errors.time_series %}
+            <div class="error">{{ errors.time_series }}</div>
+        {% endif %}
+
+        <!-- Start Date -->
+        <label for="start_date">Start Date</label>
+        <input type="date" id="start_date" name="start_date"
+               value="{{ form_values.start_date }}">
+        {% if errors.start_date %}
+            <div class="error">{{ errors.start_date }}</div>
+        {% endif %}
+
+        <!-- End Date -->
+        <label for="end_date">End Date</label>
+        <input type="date" id="end_date" name="end_date"
+               value="{{ form_values.end_date }}">
+        {% if errors.end_date %}
+            <div class="error">{{ errors.end_date }}</div>
+        {% endif %}
+
+        {% if errors.date_order %}
+            <div class="error">{{ errors.date_order }}</div>
+        {% endif %}
+
+        {% if errors.no_data %}
+            <div class="error">{{ errors.no_data }}</div>
+        {% endif %}
+
+        {% if errors.api %}
+            <div class="error">{{ errors.api }}</div>
+        {% endif %}
+
+        <button type="submit">Generate Chart</button>
+    </form>
+
+    {% if chart_data %}
+        <div class="chart-container">
+            <h2>Chart</h2>
+            <img src="data:image/png;base64,{{ chart_data }}" alt="Stock Chart">
+        </div>
+    {% endif %}
+</body>
+</html>

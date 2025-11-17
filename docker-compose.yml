@@ -1,0 +1,12 @@
+version: "3.9"
+
+services:
+  stockweb:
+    build: .
+    container_name: stockweb
+    ports:
+      - "5067:5067"
+    environment:
+      - ALPHAVANTAGE_API_KEY=${ALPHAVANTAGE_API_KEY}
+    volumes:
+      - .:/app
